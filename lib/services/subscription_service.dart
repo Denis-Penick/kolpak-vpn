@@ -102,15 +102,56 @@ class SubscriptionService {
     try {
       final parsed = FlutterV2ray.parseFromURL(link);
       final remark = parsed.remark.isNotEmpty ? parsed.remark : link;
+      var config = parsed.getFullConfiguration();
+
+      if (link.startsWith('trojan://')) {
+        final uri = Uri.tryParse(link);
+        if (uri != null) config = _patchTrojanReality(config, uri);
+      }
+
       return VpnServer(
         remark: remark,
         link: link,
-        config: parsed.getFullConfiguration(),
+        config: config,
         countryFlag: _guessFlag(remark),
       );
     } catch (_) {
       return null;
     }
+  }
+
+  /// flutter_v2ray's TrojanURL parser never reads the `pbk`/`sid`/`spx`/`fp`
+  /// query params from a trojan:// link (unlike its VlessURL parser, which
+  /// wires these correctly), so the generated config's realitySettings ends
+  /// up with no public key and xray-core silently rejects the TLS handshake
+  /// — the server gets listed but never actually connects. Patch those
+  /// fields in ourselves from the original link. gRPC/other transports are
+  /// unaffected by this bug, so no other changes are needed for those.
+  static String _patchTrojanReality(String configJson, Uri uri) {
+    final Map<String, dynamic> config = jsonDecode(configJson);
+    final outbounds = config['outbounds'] as List?;
+    if (outbounds == null || outbounds.isEmpty) return configJson;
+
+    final streamSettings =
+        (outbounds.first as Map<String, dynamic>)['streamSettings']
+            as Map<String, dynamic>?;
+    if (streamSettings == null || streamSettings['security'] != 'reality') {
+      return configJson;
+    }
+
+    final pbk = uri.queryParameters['pbk'];
+    if (pbk == null || pbk.isEmpty) return configJson;
+
+    final realitySettings =
+        (streamSettings['realitySettings'] as Map<String, dynamic>?) ?? {};
+    realitySettings['publicKey'] = pbk;
+    realitySettings['shortId'] = uri.queryParameters['sid'] ?? '';
+    realitySettings['spiderX'] = uri.queryParameters['spx'] ?? '';
+    realitySettings['fingerprint'] =
+        uri.queryParameters['fp'] ?? realitySettings['fingerprint'] ?? 'chrome';
+    streamSettings['realitySettings'] = realitySettings;
+
+    return jsonEncode(config);
   }
 
   static const Map<String, String> _countryNameToCode = {

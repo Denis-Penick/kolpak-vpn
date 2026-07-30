@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../services/storage_service.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/page_transitions.dart';
 import '../../widgets/gradient_background.dart';
 import 'legal_document_screen.dart';
 
@@ -31,8 +32,8 @@ class PolicyScreen extends StatelessWidget {
                       _LegalTitle(
                         text: 'Политика конфиденциальности',
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const LegalDocumentScreen(
+                          appPageRoute(
+                            const LegalDocumentScreen(
                               title: 'Политика конфиденциальности',
                               assetPath: 'assets/legal/privacy_policy.txt',
                             ),
@@ -43,8 +44,8 @@ class PolicyScreen extends StatelessWidget {
                       _LegalTitle(
                         text: 'Пользовательское соглашение',
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const LegalDocumentScreen(
+                          appPageRoute(
+                            const LegalDocumentScreen(
                               title: 'Пользовательское соглашение',
                               assetPath: 'assets/legal/terms.txt',
                             ),

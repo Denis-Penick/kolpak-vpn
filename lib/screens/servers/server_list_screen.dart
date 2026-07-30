@@ -35,14 +35,30 @@ class ServerListScreen extends StatelessWidget {
                       SizedBox(
                         height: MediaQuery.of(context).size.height * 0.6,
                         child: Center(
-                          child: Text(
-                            vpnService.isLoadingServers
-                                ? 'Загрузка серверов...'
-                                : (vpnService.lastError ??
-                                    'Список серверов пуст'),
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                            ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (vpnService.isLoadingServers) ...[
+                                const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: AppColors.accent,
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                              ],
+                              Text(
+                                vpnService.isLoadingServers
+                                    ? 'Загрузка серверов...'
+                                    : (vpnService.lastError ??
+                                        'Список серверов пуст'),
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -56,19 +72,49 @@ class ServerListScreen extends StatelessWidget {
                       final server = vpnService.servers[index];
                       final isSelected =
                           vpnService.selectedServer?.link == server.link;
-                      return _ServerTile(
-                        server: server,
-                        isSelected: isSelected,
-                        onTap: () {
-                          vpnService.selectServer(server);
-                          Navigator.of(context).pop();
-                        },
+                      return _StaggeredEntrance(
+                        index: index,
+                        child: _ServerTile(
+                          server: server,
+                          isSelected: isSelected,
+                          onTap: () {
+                            vpnService.selectServer(server);
+                            Navigator.of(context).pop();
+                          },
+                        ),
                       );
                     },
                   ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Fades and slides each list item up into place, staggered a little by
+/// index, the first time it appears on screen.
+class _StaggeredEntrance extends StatelessWidget {
+  const _StaggeredEntrance({required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final delay = (index * 40).clamp(0, 320).toInt();
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 260 + delay),
+      curve: Curves.easeOut,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, (1 - value) * 14),
+          child: child,
+        ),
+      ),
+      child: child,
     );
   }
 }

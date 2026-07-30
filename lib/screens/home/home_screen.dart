@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../models/app_connection_state.dart';
 import '../../services/vpn_connection_service.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/page_transitions.dart';
 import '../../widgets/gradient_background.dart';
 import '../drawer/app_drawer.dart';
 import '../servers/server_list_screen.dart';
@@ -116,9 +117,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _openServerList() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const ServerListScreen()),
-    );
+    Navigator.of(context).push(appPageRoute(const ServerListScreen()));
   }
 
   String _statusText(AppConnectionState state) {
@@ -233,12 +232,26 @@ class _HomeScreenState extends State<HomeScreen>
                     const SizedBox(height: 8),
                     FadeTransition(
                       opacity: _uiFade,
-                      child: Text(
-                        _statusText(state),
-                        style: TextStyle(
-                          color: _statusColor(state),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        transitionBuilder: (child, animation) => FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0, 0.15),
+                              end: Offset.zero,
+                            ).animate(animation),
+                            child: child,
+                          ),
+                        ),
+                        child: Text(
+                          _statusText(state),
+                          key: ValueKey(state),
+                          style: TextStyle(
+                            color: _statusColor(state),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),

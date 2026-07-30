@@ -21,6 +21,7 @@ class PowerButton extends StatefulWidget {
 class _PowerButtonState extends State<PowerButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulseController;
+  bool _pressed = false;
 
   @override
   void initState() {
@@ -60,47 +61,55 @@ class _PowerButtonState extends State<PowerButton>
 
     return GestureDetector(
       onTap: widget.enabled ? widget.onTap : null,
-      child: AnimatedBuilder(
-        animation: _pulseController,
-        builder: (context, child) {
-          final pulse = _pulseController.value;
-          // Kept deliberately tight: a wide blur/spread here would wash over
-          // the ring below and read as one soft glowing blob instead of a
-          // crisp solid ring with a subtle halo behind it.
-          final glowOpacity = widget.isConnected ? 0.30 + pulse * 0.20 : 0.0;
-          final glowRadius = 14 + pulse * 8;
+      onTapDown: widget.enabled ? (_) => setState(() => _pressed = true) : null,
+      onTapUp: widget.enabled ? (_) => setState(() => _pressed = false) : null,
+      onTapCancel: widget.enabled ? () => setState(() => _pressed = false) : null,
+      child: AnimatedScale(
+        scale: _pressed ? 0.95 : 1,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        child: AnimatedBuilder(
+          animation: _pulseController,
+          builder: (context, child) {
+            final pulse = _pulseController.value;
+            // Kept deliberately tight: a wide blur/spread here would wash
+            // over the ring below and read as one soft glowing blob instead
+            // of a crisp solid ring with a subtle halo behind it.
+            final glowOpacity = widget.isConnected ? 0.30 + pulse * 0.20 : 0.0;
+            final glowRadius = 14 + pulse * 8;
 
-          return Container(
-            width: 220,
-            height: 220,
-            alignment: Alignment.center,
+            return Container(
+              width: 220,
+              height: 220,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: widget.isConnected
+                    ? [
+                        BoxShadow(
+                          color: color.withValues(alpha: glowOpacity),
+                          blurRadius: glowRadius,
+                          spreadRadius: 1,
+                        ),
+                      ]
+                    : null,
+              ),
+              child: child,
+            );
+          },
+          child: Container(
+            width: 200,
+            height: 200,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              boxShadow: widget.isConnected
-                  ? [
-                      BoxShadow(
-                        color: color.withValues(alpha: glowOpacity),
-                        blurRadius: glowRadius,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : null,
+              color: AppColors.cardBackground,
+              border: Border.all(color: color.withValues(alpha: 1), width: 4),
             ),
-            child: child,
-          );
-        },
-        child: Container(
-          width: 200,
-          height: 200,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppColors.cardBackground,
-            border: Border.all(color: color.withValues(alpha: 1), width: 4),
-          ),
-          child: Icon(
-            Icons.power_settings_new_rounded,
-            color: color,
-            size: 72,
+            child: Icon(
+              Icons.power_settings_new_rounded,
+              color: color,
+              size: 72,
+            ),
           ),
         ),
       ),

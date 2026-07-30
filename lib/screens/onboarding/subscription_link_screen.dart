@@ -8,6 +8,7 @@ import '../../services/subscription_service.dart';
 import '../../services/vpn_connection_service.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/constants.dart';
+import '../../utils/page_transitions.dart';
 import '../../utils/validators.dart';
 import '../../widgets/gradient_background.dart';
 import '../qr/qr_scanner_screen.dart';
@@ -73,9 +74,9 @@ class _SubscriptionLinkScreenState extends State<SubscriptionLinkScreen> {
   }
 
   Future<void> _scanQrCode() async {
-    final result = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => const QrScannerScreen()),
-    );
+    final result = await Navigator.of(
+      context,
+    ).push<String>(appPageRoute(const QrScannerScreen()));
     if (result == null || result.isEmpty) return;
     _controller.text = result;
     setState(() => _errorText = null);
