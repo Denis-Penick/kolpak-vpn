@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -6,9 +7,11 @@ import 'package:provider/provider.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/onboarding/onboarding_flow.dart';
 import 'services/connectivity_service.dart';
+import 'services/desktop/desktop_vpn_connection_service.dart';
 import 'services/notification_service.dart';
 import 'services/storage_service.dart';
 import 'services/vpn_connection_service.dart';
+import 'services/vpn_connection_service_base.dart';
 import 'theme/app_theme.dart';
 import 'utils/constants.dart';
 
@@ -27,7 +30,7 @@ class KolpakApp extends StatefulWidget {
 }
 
 class _KolpakAppState extends State<KolpakApp> {
-  late final VpnConnectionService _vpnService;
+  late final VpnConnectionServiceBase _vpnService;
   late final ConnectivityService _connectivityService;
   late bool _onboardingCompleted;
 
@@ -36,10 +39,15 @@ class _KolpakAppState extends State<KolpakApp> {
     super.initState();
     _onboardingCompleted = widget.storage.onboardingCompleted;
 
-    _vpnService = VpnConnectionService(
-      storage: widget.storage,
-      notificationService: widget.notificationService,
-    );
+    _vpnService = Platform.isWindows
+        ? DesktopVpnConnectionService(
+            storage: widget.storage,
+            notificationService: widget.notificationService,
+          )
+        : VpnConnectionService(
+            storage: widget.storage,
+            notificationService: widget.notificationService,
+          );
     unawaited(_vpnService.initialize());
 
     _connectivityService = ConnectivityService(
@@ -64,7 +72,7 @@ class _KolpakAppState extends State<KolpakApp> {
     return MultiProvider(
       providers: [
         Provider<StorageService>.value(value: widget.storage),
-        ChangeNotifierProvider<VpnConnectionService>.value(
+        ChangeNotifierProvider<VpnConnectionServiceBase>.value(
           value: _vpnService,
         ),
       ],

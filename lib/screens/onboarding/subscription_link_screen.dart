@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -5,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../services/storage_service.dart';
 import '../../services/subscription_service.dart';
-import '../../services/vpn_connection_service.dart';
+import '../../services/vpn_connection_service_base.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/constants.dart';
 import '../../utils/page_transitions.dart';
@@ -48,7 +50,7 @@ class _SubscriptionLinkScreenState extends State<SubscriptionLinkScreen> {
     });
 
     try {
-      final vpnService = context.read<VpnConnectionService>();
+      final vpnService = context.read<VpnConnectionServiceBase>();
       final storage = context.read<StorageService>();
 
       await vpnService.saveSubscriptionUrlAndRefresh(link);
@@ -150,13 +152,18 @@ class _SubscriptionLinkScreenState extends State<SubscriptionLinkScreen> {
                         child: const Text('из буфера'),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: _isSubmitting ? null : _scanQrCode,
-                        child: const Text('QR код'),
+                    // No camera-based QR flow on desktop — mobile_scanner has
+                    // no Windows backend, and "из буфера" covers the same
+                    // need there.
+                    if (!Platform.isWindows) ...[
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _isSubmitting ? null : _scanQrCode,
+                          child: const Text('QR код'),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 24),

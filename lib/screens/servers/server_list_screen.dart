@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/vpn_server.dart';
-import '../../services/vpn_connection_service.dart';
+import '../../services/vpn_connection_service_base.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/gradient_background.dart';
 
@@ -11,7 +11,7 @@ class ServerListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vpnService = context.watch<VpnConnectionService>();
+    final vpnService = context.watch<VpnConnectionServiceBase>();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -140,7 +140,7 @@ class _ServerTileState extends State<_ServerTile> {
   Future<void> _ping() async {
     if (_isPinging) return;
     setState(() => _isPinging = true);
-    await context.read<VpnConnectionService>().pingServer(widget.server);
+    await context.read<VpnConnectionServiceBase>().pingServer(widget.server);
     if (mounted) setState(() => _isPinging = false);
   }
 

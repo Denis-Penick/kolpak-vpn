@@ -40,6 +40,14 @@ dependencies:
   # Opening the Telegram bot link
   url_launcher: ^6.3.2
 
+  # Desktop (Windows) tunnel backend: locating/launching the bundled
+  # xray.exe subprocess and toggling the system proxy. Pure-Dart FFI/path
+  # libraries, so they're harmless no-ops on platforms that never import
+  # lib/services/desktop/*.
+  path: ^1.9.1
+  ffi: ^2.2.0
+  win32_registry: ^3.0.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

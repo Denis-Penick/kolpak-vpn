@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/app_connection_state.dart';
-import '../../services/vpn_connection_service.dart';
+import '../../services/vpn_connection_service_base.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/page_transitions.dart';
 import '../../widgets/gradient_background.dart';
@@ -55,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen>
     super.dispose();
   }
 
-  Future<void> _handleTap(VpnConnectionService vpnService) async {
+  Future<void> _handleTap(VpnConnectionServiceBase vpnService) async {
     if (_isAnimating || vpnService.state.isBusy) return;
 
     if (vpnService.state.isConnected) {
@@ -65,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  Future<void> _playConnectAnimation(VpnConnectionService vpnService) async {
+  Future<void> _playConnectAnimation(VpnConnectionServiceBase vpnService) async {
     setState(() => _isAnimating = true);
 
     // Kick off the real connection in parallel with the cosmetic animation.
@@ -94,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _playDisconnectAnimation(
-    VpnConnectionService vpnService,
+    VpnConnectionServiceBase vpnService,
   ) async {
     setState(() => _isAnimating = true);
 
@@ -147,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    final vpnService = context.watch<VpnConnectionService>();
+    final vpnService = context.watch<VpnConnectionServiceBase>();
     final state = vpnService.state;
 
     return Scaffold(

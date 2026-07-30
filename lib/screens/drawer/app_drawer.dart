@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../services/storage_service.dart';
 import '../../services/subscription_service.dart';
-import '../../services/vpn_connection_service.dart';
+import '../../services/vpn_connection_service_base.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/constants.dart';
 import '../../utils/format_utils.dart';
@@ -49,7 +49,7 @@ class _AppDrawerState extends State<AppDrawer> {
 
     try {
       await context
-          .read<VpnConnectionService>()
+          .read<VpnConnectionServiceBase>()
           .saveSubscriptionUrlAndRefresh(link);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -66,7 +66,7 @@ class _AppDrawerState extends State<AppDrawer> {
 
   @override
   Widget build(BuildContext context) {
-    final vpnService = context.watch<VpnConnectionService>();
+    final vpnService = context.watch<VpnConnectionServiceBase>();
 
     return Drawer(
       backgroundColor: AppColors.cardBackground,

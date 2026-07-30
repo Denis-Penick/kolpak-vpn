@@ -4,12 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_v2ray/flutter_v2ray.dart';
 
 import '../models/app_connection_state.dart';
+import '../models/vpn_runtime_status.dart';
 import '../models/vpn_server.dart';
 import 'notification_service.dart';
 import 'storage_service.dart';
 import 'subscription_service.dart';
+import 'vpn_connection_service_base.dart';
 
-class VpnConnectionService extends ChangeNotifier {
+class VpnConnectionService extends ChangeNotifier
+    implements VpnConnectionServiceBase {
   VpnConnectionService({
     required StorageService storage,
     required NotificationService notificationService,
@@ -24,34 +27,50 @@ class VpnConnectionService extends ChangeNotifier {
   late final FlutterV2ray _flutterV2ray;
 
   AppConnectionState _state = AppConnectionState.disconnected;
+  @override
   AppConnectionState get state => _state;
 
   V2RayStatus _status = V2RayStatus();
-  V2RayStatus get status => _status;
+  @override
+  VpnRuntimeStatus get status => VpnRuntimeStatus(
+        state: _status.state,
+        uploadSpeed: _status.uploadSpeed,
+        downloadSpeed: _status.downloadSpeed,
+        upload: _status.upload,
+        download: _status.download,
+      );
 
   List<VpnServer> _servers = [];
+  @override
   List<VpnServer> get servers => List.unmodifiable(_servers);
 
   VpnServer? _selectedServer;
+  @override
   VpnServer? get selectedServer => _selectedServer;
 
   bool _isLoadingServers = false;
+  @override
   bool get isLoadingServers => _isLoadingServers;
 
   String? _lastError;
+  @override
   String? get lastError => _lastError;
 
   DateTime? _expireAt;
+  @override
   DateTime? get expireAt => _expireAt;
 
   Future<void>? _initialization;
 
+  @override
   int get totalUploadBytes =>
       _storage.totalUploadBytes + (_state.isConnected ? _status.upload : 0);
+  @override
   int get totalDownloadBytes =>
       _storage.totalDownloadBytes +
       (_state.isConnected ? _status.download : 0);
 
+  @override
   Future<void> initialize() {
     return _initialization ??= _doInitialize();
   }
@@ -65,12 +84,14 @@ class VpnConnectionService extends ChangeNotifier {
     }
   }
 
+  @override
   Future<void> saveSubscriptionUrlAndRefresh(String url) async {
     await initialize();
     await _storage.setSubscriptionUrl(url);
     await refreshServers(url);
   }
 
+  @override
   Future<void> refreshServers([String? overrideUrl]) async {
     final url = overrideUrl ?? _storage.subscriptionUrl;
     if (url == null || url.isEmpty) return;
@@ -112,6 +133,7 @@ class VpnConnectionService extends ChangeNotifier {
     }
   }
 
+  @override
   Future<void> pingServer(VpnServer server) async {
     try {
       final delay = await _flutterV2ray.getServerDelay(config: server.config);
@@ -132,12 +154,14 @@ class VpnConnectionService extends ChangeNotifier {
     selectServer(reachable.isNotEmpty ? reachable.first : _servers.first);
   }
 
+  @override
   void selectServer(VpnServer server) {
     _selectedServer = server;
     unawaited(_storage.setSelectedServerLink(server.link));
     notifyListeners();
   }
 
+  @override
   Future<bool> connect() async {
     final server = _selectedServer;
     if (server == null) {
@@ -181,6 +205,7 @@ class VpnConnectionService extends ChangeNotifier {
   /// Re-establishes the tunnel on the current network without touching the
   /// connected-since timestamp or the scheduled reminders, so a Wi-Fi/mobile
   /// data switch doesn't reset the user's "connected for N hours" streak.
+  @override
   Future<void> reconnectOnNetworkChange() async {
     if (!_state.isConnected || _selectedServer == null) return;
 
@@ -197,6 +222,7 @@ class VpnConnectionService extends ChangeNotifier {
     }
   }
 
+  @override
   Future<void> disconnect() async {
     _state = AppConnectionState.disconnecting;
     notifyListeners();

@@ -1,0 +1,65 @@
+name: Build Windows installer
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Bump this to track a newer Xray-core release; see
+# https://github.com/XTLS/Xray-core/releases
+env:
+  XRAY_VERSION: v26.3.27
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: stable
+          cache: true
+
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Download and bundle xray-core
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $url = "https://github.com/XTLS/Xray-core/releases/download/$env:XRAY_VERSION/Xray-windows-64.zip"
+          Invoke-WebRequest -Uri $url -OutFile xray.zip
+          Expand-Archive -Path xray.zip -DestinationPath xray_extracted
+          Copy-Item xray_extracted\xray.exe build\windows\x64\runner\Release\xray.exe
+          Copy-Item xray_extracted\LICENSE build\windows\x64\runner\Release\xray-core-LICENSE -ErrorAction SilentlyContinue
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" windows_installer\kolpak_vpn.iss
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: kolpak-vpn-windows-installer
+          path: dist\KolpakVPN-Setup-x64.exe
+          if-no-files-found: error
