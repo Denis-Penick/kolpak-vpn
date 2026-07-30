@@ -64,8 +64,11 @@ class _PowerButtonState extends State<PowerButton>
         animation: _pulseController,
         builder: (context, child) {
           final pulse = _pulseController.value;
-          final glowOpacity = widget.isConnected ? 0.25 + pulse * 0.25 : 0.0;
-          final glowRadius = 60 + pulse * 16;
+          // Kept deliberately tight: a wide blur/spread here would wash over
+          // the ring below and read as one soft glowing blob instead of a
+          // crisp solid ring with a subtle halo behind it.
+          final glowOpacity = widget.isConnected ? 0.30 + pulse * 0.20 : 0.0;
+          final glowRadius = 14 + pulse * 8;
 
           return Container(
             width: 220,
@@ -78,7 +81,7 @@ class _PowerButtonState extends State<PowerButton>
                       BoxShadow(
                         color: color.withValues(alpha: glowOpacity),
                         blurRadius: glowRadius,
-                        spreadRadius: 6,
+                        spreadRadius: 1,
                       ),
                     ]
                   : null,
@@ -92,7 +95,7 @@ class _PowerButtonState extends State<PowerButton>
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: AppColors.cardBackground,
-            border: Border.all(color: color, width: 3),
+            border: Border.all(color: color.withValues(alpha: 1), width: 4),
           ),
           child: Icon(
             Icons.power_settings_new_rounded,

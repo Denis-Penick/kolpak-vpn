@@ -250,9 +250,10 @@ class _HomeScreenState extends State<HomeScreen>
                 child: FadeTransition(
                   opacity: _uiFade,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
                     child: StatusCard(
                       server: vpnService.selectedServer,
+                      expireAt: vpnService.expireAt,
                       onTap: _openServerList,
                     ),
                   ),

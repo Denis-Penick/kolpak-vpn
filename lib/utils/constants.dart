@@ -20,6 +20,7 @@ class AppConstants {
   static const String prefTotalUploadBytes = 'total_upload_bytes';
   static const String prefTotalDownloadBytes = 'total_download_bytes';
   static const String prefConnectedSince = 'connected_since_millis';
+  static const String prefSubscriptionExpireAt = 'subscription_expire_at_millis';
 
   static const List<String> reminderMessages = [
     'Понимаю что вы хотите защиту. Но и передышку бы надо 😘',

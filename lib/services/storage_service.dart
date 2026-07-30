@@ -53,6 +53,23 @@ class StorageService {
     );
   }
 
+  DateTime? get subscriptionExpireAt {
+    final millis = _prefs.getInt(AppConstants.prefSubscriptionExpireAt);
+    if (millis == null) return null;
+    return DateTime.fromMillisecondsSinceEpoch(millis);
+  }
+
+  Future<void> setSubscriptionExpireAt(DateTime? value) async {
+    if (value == null) {
+      await _prefs.remove(AppConstants.prefSubscriptionExpireAt);
+    } else {
+      await _prefs.setInt(
+        AppConstants.prefSubscriptionExpireAt,
+        value.millisecondsSinceEpoch,
+      );
+    }
+  }
+
   DateTime? get connectedSince {
     final millis = _prefs.getInt(AppConstants.prefConnectedSince);
     if (millis == null) return null;

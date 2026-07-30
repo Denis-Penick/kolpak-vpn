@@ -4,8 +4,13 @@ import '../../../theme/app_colors.dart';
 
 /// Simple outline dome/bell ("колпак") shape: an arched top, a base line and
 /// a small knob, matching the app's launcher glyph.
+///
+/// Always painted with a fully opaque solid stroke — no gradients, no
+/// [Paint.color] alpha, no blur/mask filters — so it reads as a crisp line
+/// rather than a soft glow, regardless of the ambient glow effects layered
+/// around it elsewhere (e.g. the power button's own halo).
 class KolpakPainter extends CustomPainter {
-  const KolpakPainter({this.color = AppColors.accent, this.strokeWidth = 4});
+  const KolpakPainter({this.color = AppColors.accent, this.strokeWidth = 6});
 
   final Color color;
   final double strokeWidth;
@@ -13,10 +18,11 @@ class KolpakPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color
+      ..color = color.withValues(alpha: 1)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
 
     final domeWidth = size.width * 0.86;
     final domeHeight = size.height * 0.62;
@@ -44,7 +50,11 @@ class KolpakPainter extends CustomPainter {
     final knobRadius = size.width * 0.035;
     final knobY = cy - domeHeight - knobRadius;
     canvas.drawLine(Offset(cx, cy - domeHeight), Offset(cx, knobY), paint);
-    canvas.drawCircle(Offset(cx, knobY), knobRadius, paint..style = PaintingStyle.fill);
+    canvas.drawCircle(
+      Offset(cx, knobY),
+      knobRadius,
+      paint..style = PaintingStyle.fill,
+    );
   }
 
   @override
@@ -63,7 +73,9 @@ class Kolpak extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(painter: KolpakPainter(color: color)),
+      child: CustomPaint(
+        painter: KolpakPainter(color: color, strokeWidth: size * 0.022),
+      ),
     );
   }
 }

@@ -73,7 +73,7 @@ class ServerListScreen extends StatelessWidget {
   }
 }
 
-class _ServerTile extends StatelessWidget {
+class _ServerTile extends StatefulWidget {
   const _ServerTile({
     required this.server,
     required this.isSelected,
@@ -85,9 +85,23 @@ class _ServerTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_ServerTile> createState() => _ServerTileState();
+}
+
+class _ServerTileState extends State<_ServerTile> {
+  bool _isPinging = false;
+
+  Future<void> _ping() async {
+    if (_isPinging) return;
+    setState(() => _isPinging = true);
+    await context.read<VpnConnectionService>().pingServer(widget.server);
+    if (mounted) setState(() => _isPinging = false);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
+      onTap: widget.onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -95,17 +109,17 @@ class _ServerTile extends StatelessWidget {
           color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? AppColors.accent : AppColors.cardBorder,
-            width: isSelected ? 1.5 : 1,
+            color: widget.isSelected ? AppColors.accent : AppColors.cardBorder,
+            width: widget.isSelected ? 1.5 : 1,
           ),
         ),
         child: Row(
           children: [
-            Text(server.countryFlag, style: const TextStyle(fontSize: 22)),
+            Text(widget.server.countryFlag, style: const TextStyle(fontSize: 22)),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
-                server.remark,
+                widget.server.remark,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
@@ -114,16 +128,38 @@ class _ServerTile extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 6),
             Text(
-              VpnServer.pingLabel(server.ping),
+              VpnServer.pingLabel(widget.server.ping),
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 13,
               ),
             ),
-            if (isSelected) ...[
-              const SizedBox(width: 10),
+            SizedBox(
+              width: 36,
+              height: 36,
+              child: _isPinging
+                  ? const Padding(
+                      padding: EdgeInsets.all(10),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.accent,
+                      ),
+                    )
+                  : IconButton(
+                      padding: EdgeInsets.zero,
+                      icon: const Icon(
+                        Icons.network_ping,
+                        color: AppColors.textSecondary,
+                        size: 18,
+                      ),
+                      tooltip: 'Проверить пинг',
+                      onPressed: _ping,
+                    ),
+            ),
+            if (widget.isSelected) ...[
+              const SizedBox(width: 4),
               const Icon(Icons.check_circle, color: AppColors.accent, size: 18),
             ],
           ],

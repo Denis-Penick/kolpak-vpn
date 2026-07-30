@@ -13,10 +13,19 @@ class SubscriptionFetchException implements Exception {
   String toString() => message;
 }
 
+class SubscriptionFetchResult {
+  SubscriptionFetchResult({required this.servers, this.expireAt});
+
+  final List<VpnServer> servers;
+  final DateTime? expireAt;
+}
+
 class SubscriptionService {
   SubscriptionService._();
 
-  static Future<List<VpnServer>> fetchServers(String subscriptionUrl) async {
+  static Future<SubscriptionFetchResult> fetchServers(
+    String subscriptionUrl,
+  ) async {
     final http.Response response;
     try {
       response = await http
@@ -55,7 +64,26 @@ class SubscriptionService {
       );
     }
 
-    return servers;
+    return SubscriptionFetchResult(
+      servers: servers,
+      expireAt: _parseExpiry(response.headers),
+    );
+  }
+
+  /// Most subscription panels (3x-ui, Marzban, etc.) return account/expiry
+  /// info via a `Subscription-Userinfo` header, e.g.
+  /// `upload=0; download=0; total=107374182400; expire=1755202680`.
+  static DateTime? _parseExpiry(Map<String, String> headers) {
+    final userInfo = headers['subscription-userinfo'];
+    if (userInfo == null) return null;
+
+    final match = RegExp(r'expire\s*=\s*(\d+)').firstMatch(userInfo);
+    if (match == null) return null;
+
+    final seconds = int.tryParse(match.group(1)!);
+    if (seconds == null || seconds <= 0) return null;
+
+    return DateTime.fromMillisecondsSinceEpoch(seconds * 1000);
   }
 
   static String _decodeSubscriptionBody(String body) {

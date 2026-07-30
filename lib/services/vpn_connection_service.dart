@@ -16,6 +16,7 @@ class VpnConnectionService extends ChangeNotifier {
   })  : _storage = storage,
         _notificationService = notificationService {
     _flutterV2ray = FlutterV2ray(onStatusChanged: _onStatusChanged);
+    _expireAt = _storage.subscriptionExpireAt;
   }
 
   final StorageService _storage;
@@ -39,6 +40,9 @@ class VpnConnectionService extends ChangeNotifier {
 
   String? _lastError;
   String? get lastError => _lastError;
+
+  DateTime? _expireAt;
+  DateTime? get expireAt => _expireAt;
 
   Future<void>? _initialization;
 
@@ -77,7 +81,9 @@ class VpnConnectionService extends ChangeNotifier {
 
     try {
       final fetched = await SubscriptionService.fetchServers(url);
-      _servers = fetched;
+      _servers = fetched.servers;
+      _expireAt = fetched.expireAt;
+      unawaited(_storage.setSubscriptionExpireAt(fetched.expireAt));
 
       final savedLink = _storage.selectedServerLink;
       if (savedLink != null) {
@@ -102,14 +108,18 @@ class VpnConnectionService extends ChangeNotifier {
 
   Future<void> _pingAllServers() async {
     for (final server in _servers) {
-      try {
-        final delay = await _flutterV2ray.getServerDelay(config: server.config);
-        server.ping = delay;
-        notifyListeners();
-      } catch (_) {
-        server.ping = -1;
-      }
+      await pingServer(server);
     }
+  }
+
+  Future<void> pingServer(VpnServer server) async {
+    try {
+      final delay = await _flutterV2ray.getServerDelay(config: server.config);
+      server.ping = delay;
+    } catch (_) {
+      server.ping = -1;
+    }
+    notifyListeners();
   }
 
   Future<void> _autoSelectFastest() async {
