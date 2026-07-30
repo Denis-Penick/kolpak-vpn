@@ -1,0 +1,53 @@
+name: kolpak_vpn
+description: "Колпак VPN"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # VPN core
+  flutter_v2ray: ^1.0.10
+
+  # Persistence
+  shared_preferences: ^2.5.5
+
+  # State management
+  provider: ^6.1.5
+
+  # Networking (fetch subscription content)
+  http: ^1.6.0
+
+  # Network change detection for auto-reconnect
+  connectivity_plus: ^7.3.1
+
+  # Local notifications for the "long connection" reminders
+  flutter_local_notifications: ^22.2.0
+  timezone: ^0.11.1
+
+  # QR code scanning for subscription links
+  # Pinned (not caret) because versions above 7.1.x raise Android minSdk to 23,
+  # which would break the app's minSdk 21 target.
+  mobile_scanner: 7.1.2
+
+  # Opening the Telegram bot link
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/legal/privacy_policy.txt
+    - assets/legal/terms.txt
